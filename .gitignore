@@ -1,0 +1,13 @@
+# Visual Studio 编译产物
+.vs/
+x64/
+Debug/
+Release/
+*.exe
+*.obj
+*.pdb
+*.ilk
+*.user
+
+# 运行时数据
+contacts.txt
