@@ -2,7 +2,7 @@
 //
 
 #include<iostream>
-
+#include<vector>
 #include<string>
 #define Max 1000
 using namespace std;
@@ -27,15 +27,14 @@ struct Person
 };
 struct Addressbook
 {
-	struct Person personArray[Max];
-	int  m_size;
+	struct vector<Person> personArray;
+	
 };
-void addperson(Addressbook *abs)
+void addperson(Addressbook &abs)
 {
-	string name;
+	Person New;
 	cout << "姓名：" ;
-	cin >> name;
-	abs->personArray[abs->m_size].m_name=name;
+	cin >> New.m_name;
 	cout << endl;
 	string xingbie;
 	cout << "性别：";
@@ -45,12 +44,12 @@ void addperson(Addressbook *abs)
 		cin >> xingbie;
 		if (xingbie == "男")
 		{
-			abs->personArray[abs->m_size].m_xingbie = xingbie;
+			New.m_xingbie = xingbie;
 			break;
 		}
 		if (xingbie == "女")
 		{
-			abs->personArray[abs->m_size].m_xingbie = xingbie;
+			New.m_xingbie = xingbie;
 			break;
 		}
 		cout << "请重新输入" << endl;
@@ -58,51 +57,45 @@ void addperson(Addressbook *abs)
 	}
 	
 	cout << endl;
-	int age;
 	cout << "年龄:";
-	cin >> age;
-	abs->personArray[abs->m_size].m_age = age;
+	cin >> New.m_age;
 	cout << endl;
-	string phone;
 	cout << "电话:";
-	cin >> phone;
-	abs->personArray[abs->m_size].m_phone = phone;
+	cin >> New.m_phone ;
 	cout << endl;
-	string address;
 	cout << "地址：";
-	cin >> address;
-	abs->personArray[abs->m_size].m_address = address;
+	cin >> New.m_address;
 	cout << endl;
-	abs->m_size++;
+	abs.personArray.push_back(New);
 	system("pause");
 	system("cls");
 
 }
-void showperson(Addressbook* abs)
+void showperson(Addressbook&abs)
 {
-	if (abs->m_size == 0)
+	if (abs.personArray.size() == 0)
 	{
 		cout << "还未录入" << endl;
 	}
 	else
 	{
-		for (int i = 0;i < abs->m_size;i++)
+		for (int i = 0;i < abs.personArray.size();i++)
 		{
-			cout << "姓名：" << abs->personArray[i].m_name  << "\t";
-			cout << "性别：" << abs->personArray[i].m_xingbie << "\t";
-			cout << "年龄：" << abs->personArray[i].m_age  << "\t";
-			cout << "电话：" << abs->personArray[i].m_phone  << "\t";
-			cout << "地址：" << abs->personArray[i].m_address  << endl;
+			cout << "姓名：" << abs.personArray[i].m_name  << "\t";
+			cout << "性别：" << abs.personArray[i].m_xingbie << "\t";
+			cout << "年龄：" << abs.personArray[i].m_age  << "\t";
+			cout << "电话：" << abs.personArray[i].m_phone  << "\t";
+			cout << "地址：" << abs.personArray[i].m_address  << endl;
 		}
 	}
 	system("pause");
 	system("cls");
 }
-int isExist(Addressbook* abs, string name)
+int isExist(Addressbook& abs, string name)
 {
-	for (int i = 0;i < abs->m_size;i++)
+	for (int i = 0;i < abs.personArray.size();i++)
 	{
-		if (name == abs->personArray[i].m_name)
+		if (name == abs.personArray[i].m_name)
 		{
 			return i;
 			break;
@@ -111,19 +104,18 @@ int isExist(Addressbook* abs, string name)
 	return -1;
 }
 
-void delectPerson(Addressbook* abs)
+void delectPerson(Addressbook& abs)
 {
 	string name;
 	cout << "请输入姓名:";
 	cin >> name;
 	if (isExist(abs,name) != -1)
 	{
-		for (int i = isExist(abs, name);i < abs->m_size;i++)
-		{
-			abs->personArray[i] = abs->personArray[i + 1];
-		}
+		
+		abs.personArray.erase(abs.personArray.begin() + isExist(abs, name));
+		
 		cout << "删除成功" << endl;
-		abs->m_size--;
+		
 	}
 	else
 	{
@@ -132,7 +124,7 @@ void delectPerson(Addressbook* abs)
 	system("pause");
 	system("cls");
 }
-void findPerson(Addressbook *abs)
+void findPerson(Addressbook&abs)
 {
 	string name;
 	cout << "请输入姓名:";
@@ -140,11 +132,11 @@ void findPerson(Addressbook *abs)
 	int i = isExist(abs, name);
 	if (i!= -1)
 	{
-		cout << "姓名：" << abs->personArray[i].m_name << "\t";
-		cout << "性别：" << abs->personArray[i].m_xingbie << "\t";
-		cout << "年龄：" << abs->personArray[i].m_age << "\t";
-		cout << "电话：" << abs->personArray[i].m_phone << "\t";
-		cout << "地址：" << abs->personArray[i].m_address << endl;
+		cout << "姓名：" << abs.personArray[i].m_name << "\t";
+		cout << "性别：" << abs.personArray[i].m_xingbie << "\t";
+		cout << "年龄：" << abs.personArray[i].m_age << "\t";
+		cout << "电话：" << abs.personArray[i].m_phone << "\t";
+		cout << "地址：" << abs.personArray[i].m_address << endl;
 	}
 	else
 	{
@@ -158,7 +150,7 @@ void changePerson(Addressbook& abs)
 	string name;
 	cout << "请输入姓名:";
 	cin >> name;
-	int i = isExist(&abs, name);
+	int i = isExist(abs, name);
 	if (i != -1)
 	{
 		string xingbie;
@@ -169,12 +161,12 @@ void changePerson(Addressbook& abs)
 			cin >> xingbie;
 			if (xingbie == "男")
 			{
-				abs.personArray[i].m_xingbie = xingbie;
+				abs.personArray[isExist(abs, name)].m_xingbie = xingbie;
 				break;
 			}
 			if (xingbie == "女")
 			{
-				abs.personArray[i].m_xingbie = xingbie;
+				abs.personArray[isExist(abs, name)].m_xingbie = xingbie;
 				break;
 			}
 			cout << "请重新输入" << endl;
@@ -182,26 +174,27 @@ void changePerson(Addressbook& abs)
 		}
 
 		cout << endl;
-		int age;
 		cout << "年龄:";
-		cin >> age;
-		abs.personArray[i].m_age = age;
+		cin >> abs.personArray[isExist(abs, name)].m_age;
 		cout << endl;
-		string phone;
 		cout << "电话:";
-		cin >> phone;
-		abs.personArray[i].m_phone = phone;
+		cin >> abs.personArray[isExist(abs, name)].m_phone;
 		cout << endl;
-		string address;
 		cout << "地址：";
-		cin >> address;
-		abs.personArray[i].m_address = address;
+		cin >> abs.personArray[isExist(abs, name)].m_address;
 		cout << endl;
-
+		
 		system("pause");
 		system("cls");
 
 	}
+}
+void delectall(Addressbook &abs)
+{
+	abs.personArray.clear();
+	abs.personArray.shrink_to_fit();
+	system("pause");
+	system("cls");
 }
 
 
@@ -211,27 +204,28 @@ int main()
 	int select = 0;
 	
 	Addressbook abs;
-	abs.m_size = 0;
+	
 	while (true)
 	{
 		showmenu();
 		cin >> select;
 		switch (select)
 		{
-		case 1:addperson(&abs);
+		case 1:addperson(abs);
 			break;
-		case 2:showperson(&abs);
+		case 2:showperson(abs);
 			break;
 		case 3:
-			delectPerson(&abs);
+			delectPerson(abs);
 			break;
 		case 4:
-			findPerson(&abs);
+			findPerson(abs);
 			break;
 		case 5:
 			changePerson(abs);
 			break;
 		case 6:
+			delectall(abs);
 			break;
 		case 0:cout << "欢迎下次使用" << endl;
 			system("pause");
