@@ -1,5 +1,3 @@
-// 通讯录.cpp : 此文件包含 "main" 函数。程序执行将在此处开始并结束。
-
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
@@ -9,6 +7,8 @@
 #include <vector>
 
 using namespace std;
+
+
 
 void showmenu()
 {
@@ -25,34 +25,73 @@ struct Person
 {
 	string m_name;
 	string m_xingbie;
-	int m_age;
+	int m_age=0;
 	string m_phone;
 	string m_address;
 };
-struct Addressbook
+class Addressbook
 {
-	struct vector<Person> personArray;
+	 vector<Person> personArray;
+	void writeString(ofstream& out, const string& s);
+	void writeInt(ofstream& out, int v);
 	
+	void loadAddressbook();
+	void addperson();
+	void delectPerson();
+	void changePerson();
+	void delectall();
+
+public :
+	
+	void saveAddressbook();
+	void showperson()const;
+	int isExist(string name)const;
+	void findPerson()const;
+	void add()
+	{
+		 addperson( );
+		 saveAddressbook();
+	}
+	void Delect()
+	{
+		 delectPerson( );
+		 
+		 saveAddressbook();
+	}
+	void load()
+	{
+		 loadAddressbook();
+	}
+	void change()
+	{
+		 changePerson( );
+		 saveAddressbook();
+	}
+	void delect()
+	{
+		delectall();
+		 saveAddressbook();
+	}
 };
 const char* const kDataFile = "addressbook.dat";
-void writeString(ofstream& out, const string& s)
+void Addressbook:: writeString(ofstream& out, const string& s)
 {
 	uint32_t len = static_cast<uint32_t>(s.size());              // 字节长度
 	out.write(reinterpret_cast<const char*>(&len), sizeof(len)); // 4 字节长度
 	if (len > 0)
 	{
-		out.write(s.data(), static_cast<streamsize>(len));       // len 个字节
+		out.write(s.data(), static_cast<streamsize>(len));       // s.data返回值char，写s长度len个字节
 	}
 }
 bool readString(ifstream& in, string& s)
 {
 	uint32_t len = 0;
-	if (!in.read(reinterpret_cast<char*>(&len), sizeof(len))) return false;
+	if (!in.read(reinterpret_cast<char*>(&len), sizeof(len))) return false;//读4字节存入len，if特点会先执行再判断
 	s.resize(len);
 	if (len > 0 && !in.read(&s[0], static_cast<streamsize>(len))) return false;
 	return true;
 }
-void writeInt(ofstream& out, int v)
+void Addressbook ::writeInt(ofstream& out, int v)
 {
 	int32_t x = static_cast<int32_t>(v);
 	out.write(reinterpret_cast<const char*>(&x), sizeof(x));
@@ -64,7 +103,7 @@ bool readInt(ifstream& in, int& v)
 	v = static_cast<int>(x);
 	return true;
 }
-void saveAddressbook(const Addressbook& abs)
+void Addressbook:: saveAddressbook()
 {
 	ofstream out(kDataFile, ios::binary | ios::trunc);
 	if (!out)
@@ -72,25 +111,25 @@ void saveAddressbook(const Addressbook& abs)
 		cout << "文件打开失败，保存失败" << endl;
 		return;
 	}
-	uint32_t count = static_cast<uint32_t>(abs.personArray.size());
+	uint32_t count = static_cast<uint32_t>(personArray.size());
 	out.write(reinterpret_cast<const char*>(&count), sizeof(count));
-	for (size_t i = 0; i < abs.personArray.size(); ++i)
+	for (size_t i = 0; i < personArray.size(); ++i)
 	{
-		writeString(out, abs.personArray[i].m_name);
-		writeString(out, abs.personArray[i].m_xingbie);
-		writeInt(out, abs.personArray[i].m_age);
-		writeString(out, abs.personArray[i].m_phone);
-		writeString(out, abs.personArray[i].m_address);
+		writeString(out, personArray[i].m_name);
+		writeString(out, personArray[i].m_xingbie);
+		writeInt(out, personArray[i].m_age);
+		writeString(out, personArray[i].m_phone);
+		writeString(out, personArray[i].m_address);
 	}
 	out.close();
 }
-void loadAddressbook(Addressbook& abs)
+void Addressbook::loadAddressbook()
 {
 	ifstream in(kDataFile, ios::binary);
 	if (!in) return;                       // 文件不存在则保持空通讯录
 	uint32_t count = 0;
 	if (!in.read(reinterpret_cast<char*>(&count), sizeof(count))) return;
-	abs.personArray.clear();
+	personArray.clear();
 	for (uint32_t i = 0; i < count; ++i)
 	{
 		Person p;
@@ -99,11 +138,11 @@ void loadAddressbook(Addressbook& abs)
 		if (!readInt(in, p.m_age)) break;
 		if (!readString(in, p.m_phone)) break;
 		if (!readString(in, p.m_address)) break;
-		abs.personArray.push_back(p);
+		personArray.push_back(p);
 	}
 	in.close();
 }
-void addperson(Addressbook &abs)
+void Addressbook::addperson()
 {
 	Person New;
 	cout << "姓名：" ;
@@ -140,36 +179,36 @@ void addperson(Addressbook &abs)
 	cout << "地址：";
 	getline (cin, New.m_address);
 	cout << endl;
-	abs.personArray.push_back(New);
+	personArray.push_back(New);
 	system("pause");
 	system("cls");
 
 }
-void showperson(Addressbook&abs)
+void Addressbook:: showperson()const
 {
-	if (abs.personArray.size() == 0)
+	if (personArray.size() == 0)
 	{
 		cout << "还未录入" << endl;
 	}
 	else
 	{
-		for (int i = 0;i < abs.personArray.size();i++)
+		for (int i = 0;i < personArray.size();i++)
 		{
-			cout << "姓名：" << abs.personArray[i].m_name  << "\t";
-			cout << "性别：" << abs.personArray[i].m_xingbie << "\t";
-			cout << "年龄：" << abs.personArray[i].m_age  << "\t";
-			cout << "电话：" << abs.personArray[i].m_phone  << "\t";
-			cout << "地址：" << abs.personArray[i].m_address  << endl;
+			cout << "姓名：" << personArray[i].m_name << "\t";
+			cout << "性别：" << personArray[i].m_xingbie << "\t";
+			cout << "年龄：" <<personArray[i].m_age  << "\t";
+			cout << "电话：" <<personArray[i].m_phone  << "\t";
+			cout << "地址：" << personArray[i].m_address  << endl;
 		}
 	}
 	system("pause");
 	system("cls");
 }
-int isExist(Addressbook& abs, string name)
+int Addressbook::isExist( string name)const
 {
-	for (int i = 0;i < abs.personArray.size();i++)
+	for (int i = 0;i < personArray.size();i++)
 	{
-		if (name == abs.personArray[i].m_name)
+		if (name ==personArray[i].m_name)
 		{
 			return i;
 			break;
@@ -178,15 +217,15 @@ int isExist(Addressbook& abs, string name)
 	return -1;
 }
 
-void delectPerson(Addressbook& abs)
+void Addressbook::delectPerson()
 {
 	string name;
 	cout << "请输入姓名:";
 	cin >> name;
-	if (isExist(abs,name) != -1)
+	if (isExist(name) != -1)
 	{
 		
-		abs.personArray.erase(abs.personArray.begin() + isExist(abs, name));
+		personArray.erase(personArray.begin() + isExist( name));
 		
 		cout << "删除成功" << endl;
 		
@@ -198,19 +237,19 @@ void delectPerson(Addressbook& abs)
 	system("pause");
 	system("cls");
 }
-void findPerson(Addressbook&abs)
+void Addressbook::findPerson()const
 {
 	string name;
 	cout << "请输入姓名:";
 	cin >> name;
-	int i = isExist(abs, name);
+	int i = isExist( name);
 	if (i!= -1)
 	{
-		cout << "姓名：" << abs.personArray[i].m_name << "\t";
-		cout << "性别：" << abs.personArray[i].m_xingbie << "\t";
-		cout << "年龄：" << abs.personArray[i].m_age << "\t";
-		cout << "电话：" << abs.personArray[i].m_phone << "\t";
-		cout << "地址：" << abs.personArray[i].m_address << endl;
+		cout << "姓名：" << personArray[i].m_name << "\t";
+		cout << "性别：" <<personArray[i].m_xingbie << "\t";
+		cout << "年龄：" <<personArray[i].m_age << "\t";
+		cout << "电话：" << personArray[i].m_phone << "\t";
+		cout << "地址：" << personArray[i].m_address << endl;
 	}
 	else
 	{
@@ -219,12 +258,12 @@ void findPerson(Addressbook&abs)
 	system("pause");
 	system("cls");
 }
-void changePerson(Addressbook& abs)
+void Addressbook:: changePerson()
 {
 	string name;
 	cout << "请输入姓名:";
 	cin >> name;
-	int i = isExist(abs, name);
+	int i = isExist( name);
 	if (i != -1)
 	{
 		string xingbie;
@@ -235,12 +274,12 @@ void changePerson(Addressbook& abs)
 			cin >> xingbie;
 			if (xingbie == "男")
 			{
-				abs.personArray[isExist(abs, name)].m_xingbie = xingbie;
+				personArray[isExist( name)].m_xingbie = xingbie;
 				break;
 			}
 			if (xingbie == "女")
 			{
-				abs.personArray[isExist(abs, name)].m_xingbie = xingbie;
+				personArray[isExist( name)].m_xingbie = xingbie;
 				break;
 			}
 			cout << "请重新输入" << endl;
@@ -249,13 +288,15 @@ void changePerson(Addressbook& abs)
 
 		cout << endl;
 		cout << "年龄:";
-		cin >> abs.personArray[isExist(abs, name)].m_age;
+		cin >> personArray[isExist( name)].m_age;
 		cout << endl;
+
 		cout << "电话:";
-		cin >> abs.personArray[isExist(abs, name)].m_phone;
+		cin >> personArray[isExist( name)].m_phone;
 		cout << endl;
+		cin.ignore(numeric_limits<streamsize>::max(), '\n');//读取最大长度直到换行
 		cout << "地址：";
-		cin >> abs.personArray[isExist(abs, name)].m_address;
+		getline(cin, personArray[isExist(name)].m_address);
 		cout << endl;
 		
 		system("pause");
@@ -263,14 +304,13 @@ void changePerson(Addressbook& abs)
 
 	}
 }
-void delectall(Addressbook &abs)
+void Addressbook::delectall()
 {
-	abs.personArray.clear();
-	abs.personArray.shrink_to_fit();
+	personArray.clear();
+	personArray.shrink_to_fit();
 	system("pause");
 	system("cls");
 }
-
 
 int main()
 {
@@ -278,7 +318,7 @@ int main()
 	int select = 0;
 	
 	Addressbook abs;
-	loadAddressbook(abs);
+	abs.load();
 
 	
 	while (true)
@@ -287,28 +327,26 @@ int main()
 		cin >> select;
 		switch (select)
 		{
-		case 1:addperson(abs);
-			saveAddressbook(abs);
+		case 1:abs.add();
+			
 			break;
-		case 2:showperson(abs);
+		case 2:abs.showperson();
 			break;
 		case 3:
-			delectPerson(abs);
-			saveAddressbook(abs);
+			abs.Delect();
+			
 			break;
 		case 4:
-			findPerson(abs);
+			abs.findPerson();
 			break;
 		case 5:
-			changePerson(abs);
-			saveAddressbook(abs);
+			abs.change();
 			break;
 		case 6:
-			delectall(abs);
-			saveAddressbook(abs);
+			abs.delect();
 			break;
 		case 0:cout << "欢迎下次使用" << endl;
-			saveAddressbook(abs);
+			abs.saveAddressbook();
 			system("pause");
 			return 0;
 			break;
